@@ -1,3 +1,21 @@
+When trying to download historical data synchronously, the typical approach would be:
+
+1. Request historical data
+2. Wait for a response from the server
+3. Process the data
+4. Repeat in a loop for the remaining symbols.
+
+The process is blocked while waiting for the server's response. No other task is executed, during this time.
+
+**With Async,**
+
+1. I am iterating over the symbols, creating a Task for each request.
+2. The Task does not execute the request immediately. Instead, it is scheduled for concurrent execution.
+3. Once the Task executes, it does not wait for the server response. It yields control back to the event loop to run other tasks.
+4. As the response returns, the `Task` is marked completed, and the result is available for processing. It eliminates a lot of time waiting on the network.
+
+Long CPU-intensive or IO-bound tasks can block the event loop. Use `loop.run_in_executor` to execute functions in separate threads or processes, without blocking the event loop.
+
 ```python
 from aio_trader.kite import Kite
 from aio_trader import utils
